@@ -1,0 +1,14 @@
+# DSH bundle patch — applied when this package is installed as a profile bundle
+# (dsh plugin --profile <name> add ./path/to/dsh-db-client) or via --patch.
+- insert:
+    - id: dsh-db-client
+      name: dsh-db-client
+      config:
+        defaultPageSize: 100
+        maxRowsPerPage: 500
+        maxOffset: 10000
+        metadataCacheTtlMs: 60000
+        maxRows: 500
+        timeoutMs: 30000
+        maxStatements: 50
+        auditEnabled: true

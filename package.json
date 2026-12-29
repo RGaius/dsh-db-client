@@ -1,0 +1,75 @@
+{
+  "name": "dsh-db-client",
+  "version": "0.1.0",
+  "description": "DSH 数据库客户端插件（MySQL / PostgreSQL / OceanBase / Oracle / SQL Server / DB2 / 达梦 DM8 / KingbaseES / openGauss / TiDB / PolarDB / TDSQL / Redis）",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.4.0-rc.1 <0.5.0",
+    "node": "^24.22.3 || >=22.0.0"
+  },
+  "scripts": {
+    "build": "npm run typecheck && npm run build:host && npm run build:web && npm run build:client",
+    "build:host": "esbuild src/host/index.ts --bundle --format=esm --platform=node --packages=external --outfile=lib/index.js",
+    "build:web": "esbuild src/client/ui.ts --bundle --format=esm --minify --target=es2022 --outfile=lib/web/bundle.js && node scripts/copy-web.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/host/standalone.ts",
+    "dev": "tsx watch src/host/standalone.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "dmdb": "^1.0.52452",
+    "esbuild": "^0.28.2",
+    "flatpickr": "^4.6.13",
+    "ibm_db": "^4.1.2",
+    "ioredis": "^5.4.1",
+    "libpg-query": "^18.3.0",
+    "mssql": "^12.8.9",
+    "mysql2": "^3.11.5",
+    "oracledb": "^26.2.0",
+    "pg": "^8.13.1",
+    "pg-opengauss": "^1.4.0",
+    "sql-formatter": "^15.10.1",
+    "ssh2": "^1.17.0",
+    "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/schemastery": "^3.21.0",
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^18.3.12",
+    "@types/ssh2": "^1.15.6",
+    "react": "^18.3.1",
+    "tsx": "^4.19.2",
+    "vitest": "^2.1.8"
+  }
+}

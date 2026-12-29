@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>dsh-db-workbench · 数据源</title>
+  <link rel="stylesheet" href="./flatpickr.min.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <script>
+  (() => {
+    const MSG_THEME = 'dsh-db-client:theme'
+    const MSG_READY = 'dsh-db-client:theme-ready'
+    const MSG_LOCALE = 'dsh-db-client:locale'
+    const MSG_LOCALE_READY = 'dsh-db-client:locale-ready'
+    const SIZE_VARS = {
+      text: '--dsh-content-font-size',
+      code: '--dsh-code-font-size',
+      terminal: '--dsh-terminal-font-size',
+    }
+    const FONT_VARS = {
+      text: '--dsh-font-family-text',
+      code: '--dsh-font-family-code',
+      terminal: '--dsh-font-family-terminal',
+    }
+    let appliedTokens = []
+    const apply = (payload) => {
+      if (!payload) return
+      const root = document.documentElement
+      const body = document.body
+      const scheme = payload.colorScheme === 'dark' ? 'dark' : 'light'
+      root.style.colorScheme = scheme
+      root.setAttribute('data-ds-theme-source', payload.preference === 'system' ? 'system' : scheme)
+      body.toggleAttribute('data-ds-dark-theme', scheme === 'dark')
+      for (const [role, px] of Object.entries(payload.fontSizes || {})) {
+        const name = SIZE_VARS[role]
+        if (name && Number.isFinite(Number(px))) body.style.setProperty(name, Number(px) + 'px')
+      }
+      for (const [role, family] of Object.entries(payload.fontFamilies || {})) {
+        const name = FONT_VARS[role]
+        if (!name) continue
+        if (family) body.style.setProperty(name, family)
+        else body.style.removeProperty(name)
+      }
+      for (const name of appliedTokens) body.style.removeProperty(name)
+      appliedTokens = []
+      for (const [name, value] of Object.entries(payload.tokens || {})) {
+        if (name.startsWith('--') && typeof value === 'string') {
+          body.style.setProperty(name, value)
+          appliedTokens.push(name)
+        }
+      }
+    }
+    let activeLocale = new URLSearchParams(location.search).get('locale') || navigator.language || 'zh'
+    activeLocale = String(activeLocale).toLowerCase().startsWith('zh') ? 'zh' : 'en'
+    let mountedLocaleSetter = null
+    const applyLocale = (payload) => {
+      if (!payload || !payload.locale) return
+      activeLocale = String(payload.locale).toLowerCase().startsWith('zh') ? 'zh' : 'en'
+      document.documentElement.lang = activeLocale === 'zh' ? 'zh-CN' : 'en'
+      document.title = activeLocale === 'zh' ? 'dsh-db-workbench · 数据源' : 'dsh-db-workbench · Data Sources'
+      if (mountedLocaleSetter) mountedLocaleSetter(activeLocale)
+    }
+    window.__dbcLocale = activeLocale
+    window.__dbcRegisterLocale = (fn) => { mountedLocaleSetter = fn; fn(activeLocale) }
+    applyLocale({ locale: activeLocale })
+    const mirrorParent = () => {
+      try {
+        const parent = window.parent
+        if (!parent || parent === window || parent.location.origin !== window.location.origin) return null
+        const pDoc = parent.document
+        const pBody = pDoc && pDoc.body
+        if (!pBody) return null
+        const tokens = {}
+        for (const name of pBody.style) {
+          if (name.startsWith('--dsw-') || name.startsWith('--dsh-')) {
+            tokens[name] = pBody.style.getPropertyValue(name).trim()
+          }
+        }
+        const fontSizes = {}
+        const fontFamilies = {}
+        for (const [role, name] of Object.entries(SIZE_VARS)) {
+          const value = pBody.style.getPropertyValue(name).trim()
+          if (value) fontSizes[role] = Number.parseInt(value, 10)
+        }
+        for (const [role, name] of Object.entries(FONT_VARS)) {
+          const value = pBody.style.getPropertyValue(name).trim()
+          if (value) fontFamilies[role] = value
+        }
+        return {
+          colorScheme: pBody.hasAttribute('data-ds-dark-theme') ? 'dark' : 'light',
+          preference: pDoc.documentElement.getAttribute('data-ds-theme-source') || 'system',
+          tokens,
+          fontSizes,
+          fontFamilies,
+        }
+      } catch { return null }
+    }
+    apply(mirrorParent() || {
+      colorScheme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+      preference: 'system',
+    })
+    window.addEventListener('message', e => {
+      if (e.origin !== window.location.origin) return
+      const d = e.data
+      if (d && d.type === MSG_THEME) apply(d.payload)
+      if (d && d.type === MSG_LOCALE) applyLocale(d.payload)
+    })
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ type: MSG_READY }, window.location.origin) } catch {}
+      try { window.parent.postMessage({ type: MSG_LOCALE_READY }, window.location.origin) } catch {}
+      try {
+        const pDoc = window.parent.document
+        if (pDoc && pDoc.body) {
+          const observer = new MutationObserver(() => apply(mirrorParent()))
+          observer.observe(pDoc.body, { attributes: true, attributeFilter: ['data-ds-dark-theme', 'style'] })
+          observer.observe(pDoc.documentElement, { attributes: true, attributeFilter: ['data-ds-theme-source', 'style'] })
+        }
+      } catch {}
+    }
+  })()
+  </script>
+  <div id="app"></div>
+  <script type="module">
+    import { mountDatabaseClient } from './bundle.js'
+    const controller = mountDatabaseClient(document.getElementById('app'), '/api/dsh-db-client', window.__dbcLocale)
+    window.__dbcRegisterLocale?.(controller.setLocale)
+  </script>
+</body>
+</html>
