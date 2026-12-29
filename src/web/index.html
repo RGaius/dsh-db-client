@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>dsh-db-workbench · 数据源</title>
+  <title>dsh-db-client · 数据源</title>
   <link rel="stylesheet" href="./flatpickr.min.css">
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -59,7 +59,7 @@
       if (!payload || !payload.locale) return
       activeLocale = String(payload.locale).toLowerCase().startsWith('zh') ? 'zh' : 'en'
       document.documentElement.lang = activeLocale === 'zh' ? 'zh-CN' : 'en'
-      document.title = activeLocale === 'zh' ? 'dsh-db-workbench · 数据源' : 'dsh-db-workbench · Data Sources'
+      document.title = activeLocale === 'zh' ? 'dsh-db-client · 数据源' : 'dsh-db-client · Data Sources'
       if (mountedLocaleSetter) mountedLocaleSetter(activeLocale)
     }
     window.__dbcLocale = activeLocale
