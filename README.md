@@ -1,4 +1,4 @@
-# dsh-db-workbench
+# dsh-db-client
 
 数据库工作台插件 for [DeepSeek Harness (DSH)](https://github.com/deepseek-ai/dsh)。连接 MySQL、PostgreSQL、Redis 等多种数据源，在 DSH 侧栏中直接浏览结构、编写 SQL 并管理数据。
 
